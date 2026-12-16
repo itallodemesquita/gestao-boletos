@@ -1,0 +1,2262 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Gestão de Boletos · Óticas Duo</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* ==========================================================================
+   DESIGN TOKENS · APPLE GLASSMORPHISM (LIGHT & DARK) + AZUL ÓTICAS DUO
+   ========================================================================== */
+:root {
+  --brand: #41a9b8;
+  --brand-strong: #2b8a98;
+  --brand-soft: rgba(65, 169, 184, 0.14);
+  --brand-glow: rgba(65, 169, 184, 0.36);
+
+  --bg-base: #eaf1f5;
+  --bg-mesh:
+    radial-gradient(at 8% 12%, rgba(65, 169, 184, 0.22) 0px, transparent 48%),
+    radial-gradient(at 92% 8%, rgba(125, 211, 224, 0.24) 0px, transparent 46%),
+    radial-gradient(at 80% 88%, rgba(65, 169, 184, 0.16) 0px, transparent 52%),
+    radial-gradient(at 15% 85%, rgba(165, 180, 252, 0.16) 0px, transparent 50%);
+
+  --glass-bg: rgba(255, 255, 255, 0.68);
+  --glass-bg-strong: rgba(255, 255, 255, 0.84);
+  --glass-bg-subtle: rgba(255, 255, 255, 0.45);
+  --glass-border: rgba(255, 255, 255, 0.72);
+  --glass-line: rgba(15, 23, 42, 0.08);
+  --glass-shadow: 0 18px 48px rgba(15, 35, 50, 0.09), 0 2px 8px rgba(15, 35, 50, 0.04);
+  --glass-shadow-sm: 0 6px 20px rgba(15, 35, 50, 0.06);
+
+  --ink: #111827;
+  --ink-2: #374151;
+  --mut: #64748b;
+  --input-bg: rgba(255, 255, 255, 0.78);
+  --input-locked: rgba(226, 232, 240, 0.65);
+  --row-hover: rgba(65, 169, 184, 0.06);
+  --det-bg: rgba(241, 247, 250, 0.72);
+  --th-bg: rgba(241, 245, 249, 0.78);
+
+  --bad: #e5484d;
+  --bad-soft: rgba(229, 72, 77, 0.12);
+  --warn: #d97706;
+  --warn-soft: rgba(245, 159, 0, 0.14);
+  --ok: #1d7a47;
+  --ok-soft: rgba(47, 168, 102, 0.14);
+  --info: #2563eb;
+  --info-soft: rgba(76, 159, 240, 0.16);
+  --neg-bg: #334155;
+  --neg-ink: #f8fafc;
+
+  --radius-xl: 30px;
+  --radius-lg: 22px;
+  --radius-md: 14px;
+  --ease: cubic-bezier(0.25, 0.8, 0.25, 1);
+}
+
+[data-theme="dark"] {
+  --brand: #46b8c8;
+  --brand-strong: #5ccada;
+  --brand-soft: rgba(70, 184, 200, 0.18);
+  --brand-glow: rgba(70, 184, 200, 0.35);
+
+  --bg-base: #0a0f14;
+  --bg-mesh:
+    radial-gradient(at 10% 10%, rgba(65, 169, 184, 0.22) 0px, transparent 48%),
+    radial-gradient(at 90% 12%, rgba(30, 95, 115, 0.26) 0px, transparent 50%),
+    radial-gradient(at 78% 88%, rgba(65, 169, 184, 0.15) 0px, transparent 52%),
+    radial-gradient(at 14% 85%, rgba(56, 189, 248, 0.10) 0px, transparent 48%);
+
+  --glass-bg: rgba(20, 27, 35, 0.66);
+  --glass-bg-strong: rgba(24, 33, 43, 0.86);
+  --glass-bg-subtle: rgba(30, 41, 54, 0.48);
+  --glass-border: rgba(255, 255, 255, 0.11);
+  --glass-line: rgba(255, 255, 255, 0.08);
+  --glass-shadow: 0 24px 60px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  --glass-shadow-sm: 0 8px 24px rgba(0, 0, 0, 0.3);
+
+  --ink: #f1f5f9;
+  --ink-2: #cbd5e1;
+  --mut: #94a3b8;
+  --input-bg: rgba(15, 23, 32, 0.72);
+  --input-locked: rgba(15, 23, 32, 0.42);
+  --row-hover: rgba(70, 184, 200, 0.09);
+  --det-bg: rgba(12, 18, 25, 0.68);
+  --th-bg: rgba(30, 41, 54, 0.78);
+
+  --bad: #ff6b70;
+  --bad-soft: rgba(255, 107, 112, 0.16);
+  --warn: #fbbf24;
+  --warn-soft: rgba(251, 191, 36, 0.16);
+  --ok: #4ade80;
+  --ok-soft: rgba(74, 222, 128, 0.16);
+  --info: #60a5fa;
+  --info-soft: rgba(96, 165, 250, 0.16);
+  --neg-bg: #1e293b;
+  --neg-ink: #e2e8f0;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background-color: var(--bg-base);
+  background-image: var(--bg-mesh);
+  background-attachment: fixed;
+  font: 14px -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", system-ui, sans-serif;
+  color: var(--ink);
+  -webkit-font-smoothing: antialiased;
+  transition: background-color 0.3s var(--ease), color 0.3s var(--ease);
+}
+
+small { color: var(--mut); font-size: 12px; }
+button, input, select {
+  font: 500 13px -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", system-ui, sans-serif;
+  color: var(--ink);
+}
+
+/* ==========================================================================
+   TOP BAR TRANSLÚCIDA
+   ========================================================================== */
+.top {
+  background: var(--glass-bg-strong);
+  backdrop-filter: blur(22px) saturate(180%);
+  -webkit-backdrop-filter: blur(22px) saturate(180%);
+  border-bottom: 1px solid var(--glass-border);
+  padding: 12px 4%;
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  align-items: center;
+  box-shadow: var(--glass-shadow-sm);
+  position: sticky;
+  top: 0;
+  z-index: 10;
+}
+
+.pill {
+  border: 1px solid var(--glass-line);
+  background: var(--input-bg);
+  backdrop-filter: blur(12px);
+  border-radius: 999px;
+  padding: 9px 16px;
+  cursor: pointer;
+  display: inline-flex;
+  gap: 7px;
+  align-items: center;
+  transition: all 0.2s var(--ease);
+  color: var(--ink);
+}
+
+.pill:hover:not(.s):not(input) {
+  transform: translateY(-1px);
+  border-color: var(--brand);
+  box-shadow: 0 4px 14px var(--brand-soft);
+}
+
+.pill:active:not(.s):not(input) { transform: translateY(0); }
+
+.pill.p {
+  background: linear-gradient(135deg, var(--brand), var(--brand-strong));
+  border-color: transparent;
+  color: #fff;
+  font-weight: 600;
+  box-shadow: 0 6px 18px var(--brand-glow);
+}
+
+.pill.p:hover {
+  filter: brightness(1.06);
+  box-shadow: 0 8px 22px var(--brand-glow);
+}
+
+.pill.danger {
+  background: var(--bad-soft);
+  border-color: rgba(229, 72, 77, 0.35);
+  color: var(--bad);
+  font-weight: 600;
+}
+
+.pill.danger:hover {
+  background: var(--bad);
+  border-color: var(--bad);
+  color: #fff;
+  box-shadow: 0 6px 18px rgba(229, 72, 77, 0.32);
+}
+
+.pill.s {
+  background: var(--brand-soft);
+  border-color: rgba(65, 169, 184, 0.3);
+  color: var(--brand-strong);
+  font-weight: 600;
+  cursor: default;
+}
+
+.top input.pill {
+  width: 280px;
+  max-width: 100%;
+  cursor: text;
+  outline: none;
+}
+
+.top input.pill:focus {
+  border-color: var(--brand);
+  box-shadow: 0 0 0 3px var(--brand-soft);
+}
+
+.mut { color: var(--mut); font-size: 12.5px; }
+.spacer { flex: 1; min-width: 8px; }
+
+.ed { display: none !important; }
+.edit .ed { display: inline-flex !important; }
+.edit .vw { display: none !important; }
+
+/* Coluna de ações interna visível apenas no modo de edição */
+.col-ed { display: none; }
+.edit .col-ed { display: table-cell; }
+
+/* Indicador de conexão em tempo real */
+.rt-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #f59f00;
+  display: inline-block;
+  margin-right: 5px;
+}
+.rt-dot.on {
+  background: #2fa866;
+  box-shadow: 0 0 8px rgba(47, 168, 102, 0.7);
+}
+.rt-dot.err { background: var(--bad); }
+
+.req::after {
+  content: " *";
+  color: var(--bad);
+}
+
+/* ==========================================================================
+   CARD PRINCIPAL GLASS
+   ========================================================================== */
+.card {
+  max-width: 1220px;
+  margin: 26px auto 48px;
+  background: var(--glass-bg);
+  backdrop-filter: blur(26px) saturate(180%);
+  -webkit-backdrop-filter: blur(26px) saturate(180%);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-xl);
+  padding: 34px;
+  box-shadow: var(--glass-shadow);
+}
+
+.hd {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  flex-wrap: wrap;
+}
+
+.hd .logo-wrap {
+  background: rgba(255, 255, 255, 0.92);
+  padding: 8px 14px;
+  border-radius: 18px;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.06);
+  display: flex;
+  align-items: center;
+}
+
+.hd img { height: 56px; display: block; }
+.hd h1 { margin: 0; font-size: 28px; font-weight: 700; letter-spacing: -0.6px; }
+
+.hd-controls {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+/* Segmented Control estilo Apple */
+.tg {
+  background: var(--glass-bg-subtle);
+  border: 1px solid var(--glass-line);
+  border-radius: 999px;
+  padding: 4px;
+  display: inline-flex;
+  gap: 2px;
+}
+
+.tg button {
+  border: 0;
+  background: transparent;
+  padding: 8px 18px;
+  border-radius: 999px;
+  font-weight: 600;
+  color: var(--mut);
+  cursor: pointer;
+  transition: all 0.22s var(--ease);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.tg button.on {
+  background: var(--glass-bg-strong);
+  color: var(--ink);
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+}
+
+/* Legenda */
+.lg {
+  background: var(--glass-bg-subtle);
+  border: 1px solid var(--glass-line);
+  border-radius: 999px;
+  padding: 13px 22px;
+  display: flex;
+  justify-content: center;
+  gap: 28px;
+  flex-wrap: wrap;
+  margin: 24px 0 20px;
+  font-weight: 600;
+  font-size: 11.5px;
+  letter-spacing: 0.7px;
+  text-transform: uppercase;
+  color: var(--ink-2);
+}
+
+.dot {
+  display: inline-block;
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  margin-right: 7px;
+  vertical-align: -1px;
+}
+
+/* Chips de Cidade */
+.chips {
+  display: flex;
+  gap: 10px;
+  justify-content: center;
+  flex-wrap: wrap;
+  margin-bottom: 14px;
+}
+
+.chip {
+  border: 1px solid var(--glass-line);
+  background: var(--glass-bg-subtle);
+  border-radius: 999px;
+  padding: 10px 20px;
+  font-weight: 600;
+  font-size: 12px;
+  letter-spacing: 0.7px;
+  cursor: pointer;
+  text-transform: uppercase;
+  transition: all 0.2s var(--ease);
+}
+
+.chip:hover { border-color: var(--brand); }
+.chip.on {
+  background: linear-gradient(135deg, var(--brand), var(--brand-strong));
+  border-color: transparent;
+  color: #fff;
+  box-shadow: 0 6px 18px var(--brand-glow);
+}
+
+/* Filtros */
+.fl {
+  display: flex;
+  gap: 10px;
+  justify-content: center;
+  flex-wrap: wrap;
+  align-items: center;
+  margin-bottom: 24px;
+}
+
+.fl select, .fl input {
+  border: 1px solid var(--glass-line);
+  border-radius: 999px;
+  padding: 9px 16px;
+  background: var(--input-bg);
+  outline: none;
+  transition: border-color 0.2s var(--ease), box-shadow 0.2s var(--ease);
+}
+
+.fl select:focus, .fl input:focus {
+  border-color: var(--brand);
+  box-shadow: 0 0 0 3px var(--brand-soft);
+}
+
+/* KPIs */
+.kp {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 14px;
+  margin-bottom: 26px;
+}
+
+.k {
+  background: var(--glass-bg-subtle);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-lg);
+  padding: 18px 20px;
+  box-shadow: var(--glass-shadow-sm);
+  transition: transform 0.22s var(--ease);
+}
+
+.k:hover { transform: translateY(-2px); }
+.k b { display: block; font-size: 22px; margin-top: 6px; letter-spacing: -0.4px; }
+
+/* ==========================================================================
+   TABELA DE BOLETOS AGRUPADOS
+   ========================================================================== */
+.band {
+  background: linear-gradient(135deg, var(--brand), var(--brand-strong));
+  color: #fff;
+  border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+  padding: 18px 24px;
+  text-align: center;
+  font-weight: 700;
+  letter-spacing: 3.5px;
+  font-size: 16px;
+  box-shadow: 0 4px 16px var(--brand-soft);
+}
+
+.band small {
+  color: rgba(255, 255, 255, 0.85);
+  letter-spacing: 0;
+  margin-left: 10px;
+  font-weight: 500;
+}
+
+.tw {
+  overflow-x: auto;
+  background: var(--glass-bg-subtle);
+  border: 1px solid var(--glass-border);
+  border-top: 0;
+  border-radius: 0 0 var(--radius-lg) var(--radius-lg);
+}
+
+table {
+  border-collapse: collapse;
+  width: 100%;
+  min-width: 960px;
+}
+
+th {
+  background: var(--th-bg);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.9px;
+  text-transform: uppercase;
+  color: var(--mut);
+  padding: 14px 14px;
+  text-align: left;
+}
+
+td {
+  padding: 14px 14px;
+  border-top: 1px solid var(--glass-line);
+  vertical-align: middle;
+}
+
+tr.grp-row {
+  cursor: pointer;
+  transition: background 0.18s var(--ease);
+}
+
+tr.grp-row:hover { background: var(--row-hover); }
+tr.grp-row.is-open { background: var(--row-hover); }
+
+.em { text-align: center; color: var(--mut); padding: 44px; font-size: 14px; }
+
+/* Barra de progresso do carnê */
+.prog-wrap {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 5px;
+}
+
+.prog-bar {
+  width: 78px;
+  height: 5px;
+  border-radius: 99px;
+  background: var(--glass-line);
+  overflow: hidden;
+}
+
+.prog-fill {
+  height: 100%;
+  border-radius: 99px;
+  background: linear-gradient(90deg, var(--brand), #2fa866);
+  transition: width 0.3s var(--ease);
+}
+
+/* Badges de situação */
+.b {
+  border-radius: 999px;
+  padding: 4px 11px;
+  font-weight: 700;
+  font-size: 11px;
+  white-space: nowrap;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.carteira { background: var(--info-soft); color: var(--info); }
+.pago { background: var(--ok-soft); color: var(--ok); }
+.vencido { background: var(--warn-soft); color: var(--warn); }
+.negativado { background: var(--neg-bg); color: var(--neg-ink); }
+.mini-tag {
+  font-size: 10.5px;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 99px;
+  margin-left: 6px;
+}
+
+.al { display: block; font-size: 11px; font-weight: 600; margin-top: 4px; }
+.al.bad { color: var(--bad); }
+.al.warn { color: var(--warn); }
+
+/* Botões de ação na tabela */
+.ac { white-space: nowrap; }
+
+.ic {
+  border: 1px solid var(--glass-line);
+  background: var(--input-bg);
+  border-radius: 999px;
+  padding: 6px 13px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  margin: 0 4px 2px 0;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  transition: all 0.18s var(--ease);
+  color: var(--ink);
+}
+
+.ic:hover:not(.off) {
+  border-color: var(--brand);
+  transform: translateY(-1px);
+}
+
+.ic.wa {
+  background: var(--ok-soft);
+  border-color: rgba(47, 168, 102, 0.35);
+  color: var(--ok);
+}
+
+.ic.wa:hover {
+  background: #2fa866;
+  border-color: #2fa866;
+  color: #fff;
+}
+
+.ic.wa-warn {
+  background: var(--bad-soft);
+  border-color: rgba(229, 72, 77, 0.35);
+  color: var(--bad);
+}
+
+.ic.wa-warn:hover {
+  background: var(--bad);
+  border-color: var(--bad);
+  color: #fff;
+}
+
+.ic.rm {
+  background: var(--bad-soft);
+  border-color: rgba(229, 72, 77, 0.25);
+  color: var(--bad);
+}
+
+.ic.rm:hover {
+  background: var(--bad);
+  border-color: var(--bad);
+  color: #fff;
+}
+
+.ic.ok-btn {
+  background: var(--ok-soft);
+  border-color: rgba(47, 168, 102, 0.3);
+  color: var(--ok);
+}
+
+.ic.ok-btn:hover {
+  background: #2fa866;
+  border-color: #2fa866;
+  color: #fff;
+}
+
+.ic.off { opacity: 0.55; cursor: pointer; border-style: dashed; }
+.ic.off:hover { opacity: 0.9; border-color: var(--brand); }
+
+.chev {
+  display: inline-block;
+  transition: transform 0.22s var(--ease);
+  font-size: 10px;
+}
+
+.is-open .chev { transform: rotate(180deg); }
+
+/* Sub-tabela detalhamento */
+.det-tr { background: var(--det-bg); }
+.det-tr > td { padding: 14px 18px 18px; }
+.det-box {
+  background: var(--glass-bg-strong);
+  border: 1px solid var(--glass-border);
+  border-radius: 18px;
+  overflow: hidden;
+  box-shadow: var(--glass-shadow-sm);
+}
+
+.det-box table { min-width: 780px; }
+.det-box td { padding: 11px 14px; }
+
+.st {
+  border: 1px solid var(--glass-line);
+  border-radius: 999px;
+  padding: 5px 10px;
+  background: var(--input-bg);
+  outline: none;
+  cursor: pointer;
+}
+
+.st:focus { border-color: var(--brand); }
+
+/* ==========================================================================
+   MODAIS GLASSMORPHISM
+   ========================================================================== */
+.ov {
+  position: fixed;
+  inset: 0;
+  background: rgba(8, 15, 24, 0.45);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 30;
+  padding: 18px;
+  animation: fadeIn 0.18s var(--ease);
+}
+
+.ov[hidden] { display: none; }
+
+@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+@keyframes popIn {
+  from { opacity: 0; transform: scale(0.96) translateY(8px); }
+  to { opacity: 1; transform: scale(1) translateY(0); }
+}
+
+.pn {
+  background: var(--glass-bg-strong);
+  backdrop-filter: blur(30px) saturate(190%);
+  -webkit-backdrop-filter: blur(30px) saturate(190%);
+  border: 1px solid var(--glass-border);
+  border-radius: 28px;
+  padding: 28px;
+  width: 100%;
+  max-width: 1020px;
+  max-height: 92vh;
+  overflow: auto;
+  box-shadow: var(--glass-shadow);
+  animation: popIn 0.22s var(--ease);
+}
+
+.pn h2 { margin: 0 0 16px; font-size: 21px; letter-spacing: -0.3px; }
+.pn-sub { margin: -10px 0 16px; color: var(--mut); font-size: 13px; }
+
+.cm, .r {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  align-items: flex-end;
+}
+
+.cm {
+  background: var(--glass-bg-subtle);
+  border: 1px solid var(--glass-line);
+  border-radius: 20px;
+  padding: 14px;
+  margin-bottom: 14px;
+}
+
+.r {
+  background: var(--glass-bg-subtle);
+  border: 1px solid var(--glass-line);
+  border-radius: 18px;
+  padding: 12px;
+  margin-bottom: 10px;
+}
+
+label {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--mut);
+  flex: 1;
+  min-width: 120px;
+}
+
+label input, label select {
+  border: 1px solid var(--glass-line);
+  border-radius: 12px;
+  padding: 9px 11px;
+  background: var(--input-bg);
+  width: 100%;
+  outline: none;
+  transition: border-color 0.18s var(--ease), box-shadow 0.18s var(--ease);
+}
+
+label input:focus, label select:focus {
+  border-color: var(--brand);
+  box-shadow: 0 0 0 3px var(--brand-soft);
+}
+
+/* Estilo para campos imutáveis na Conferência de Carnê */
+label input[readonly],
+label select:disabled {
+  background: var(--input-locked);
+  color: var(--mut);
+  cursor: not-allowed;
+  border-style: dashed;
+  opacity: 0.88;
+}
+
+.lock-lbl {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.r label.n { min-width: 70px; flex: 0 0 82px; }
+.r label.w { min-width: 210px; flex: 2; }
+.bt { display: flex; gap: 10px; margin-top: 18px; align-items: center; flex-wrap: wrap; }
+
+/* ==========================================================================
+   TOAST NOTIFICATIONS (SEM ALERT NATIVO)
+   ========================================================================== */
+.toast-wrap {
+  position: fixed;
+  bottom: 24px;
+  right: 24px;
+  z-index: 60;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  pointer-events: none;
+}
+
+.toast {
+  background: var(--glass-bg-strong);
+  backdrop-filter: blur(22px) saturate(180%);
+  -webkit-backdrop-filter: blur(22px) saturate(180%);
+  border: 1px solid var(--glass-border);
+  border-left: 4px solid var(--brand);
+  color: var(--ink);
+  padding: 13px 18px;
+  border-radius: 16px;
+  box-shadow: var(--glass-shadow);
+  font-size: 13px;
+  font-weight: 500;
+  max-width: 360px;
+  pointer-events: auto;
+  animation: popIn 0.22s var(--ease);
+}
+
+.toast.err { border-left-color: var(--bad); }
+.toast.ok { border-left-color: #2fa866; }
+
+@media print {
+  .top, .hd-controls, .fl, .ed, .ac, .chips, .toast-wrap { display: none !important; }
+  body { background: #fff !important; color: #000 !important; }
+  .card { box-shadow: none; margin: 0; border: 0; background: #fff; }
+}
+</style>
+</head>
+<body>
+
+<!-- BARRA SUPERIOR -->
+<div class="top">
+  <span class="pill s" id="who"></span>
+  <span class="mut" id="sst"><i class="rt-dot" id="rtDot"></i><span id="rtTxt">Conectando à nuvem…</span></span>
+  <input class="pill" id="q" placeholder="Buscar pagador, nº do documento, OS, cidade…">
+  <span class="spacer"></span>
+  <button class="pill ed" id="nb">+ Novo carnê</button>
+  <button class="pill p ed" id="ib">Importar PDF</button>
+  <button class="pill ed" id="ibJson" title="Importar backup-boletos.json para a nuvem">Importar Backup</button>
+  <button class="pill danger ed" id="delAll" title="Apagar todos os boletos cadastrados">Apagar todos</button>
+  <button class="pill" onclick="window.print()">Imprimir / PDF</button>
+  <input type="file" id="pdf" accept="application/pdf" multiple hidden>
+  <input type="file" id="jsonFile" accept="application/json,.json" hidden>
+</div>
+
+<!-- CONTAINER PRINCIPAL -->
+<div class="card">
+  <div class="hd">
+    <div class="logo-wrap">
+      <img src="data:image/png;base64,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" alt="Óticas Duo">
+    </div>
+    <div>
+      <h1>Gestão de Boletos</h1>
+      <small id="subInfo">Atualizado ao vivo · Status automático por vencimento</small>
+    </div>
+    <div class="hd-controls">
+      <!-- Seletor de Tema Claro / Escuro -->
+      <div class="tg" id="themeTg" title="Alternar tema Claro / Escuro">
+        <button data-th="light" class="on">☀️ Claro</button>
+        <button data-th="dark">🌙 Escuro</button>
+      </div>
+      <!-- Seletor de Modo Visualizar / Editar -->
+      <div class="tg" id="tg">
+        <button class="on" data-m="v">Visualizar</button>
+        <button data-m="e">Editar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Legenda -->
+  <div class="lg">
+    <span><i class="dot" style="background:#4c9ff0"></i>Em carteira</span>
+    <span><i class="dot" style="background:#2fa866"></i>Pago</span>
+    <span><i class="dot" style="background:#f59f00"></i>Vencido</span>
+    <span><i class="dot" style="background:#3b4252"></i>Negativado (+30d)</span>
+  </div>
+
+  <!-- Chips de Cidade -->
+  <div class="chips" id="chips"></div>
+
+  <!-- Filtros -->
+  <div class="fl">
+    <select id="fb">
+      <option value="">Todos os bancos</option>
+      <option>Sicredi</option>
+      <option>Banco do Brasil</option>
+    </select>
+    <select id="fs">
+      <option value="">Todas as situações</option>
+      <option value="carteira">Em carteira</option>
+      <option value="pago">Pago</option>
+      <option value="vencido">Vencido</option>
+      <option value="negativado">Negativado</option>
+    </select>
+    <input type="month" id="fm" title="Mês do documento">
+    <button class="pill" id="clrF" style="display:none; padding:8px 14px; font-size:12px;">✕ Limpar filtros</button>
+  </div>
+
+  <!-- KPIs -->
+  <div class="kp" id="kp"></div>
+
+  <!-- Lista de Boletos Agrupados -->
+  <div class="band">BOLETOS<small id="cnt"></small></div>
+  <div class="tw">
+    <table>
+      <thead id="thd">
+        <tr>
+          <th>Pagador</th>
+          <th>Nº documento / OS</th>
+          <th>Parcelas &amp; Situação</th>
+          <th>Valor Total / Atualizado</th>
+          <th class="ac">Ações</th>
+        </tr>
+      </thead>
+      <tbody id="rows"></tbody>
+    </table>
+  </div>
+</div>
+
+<!-- MODAL: GERAR CARNÊ -->
+<div class="ov" id="mnc" hidden>
+  <div class="pn" style="max-width: 660px;">
+    <h2>Gerar Carnê</h2>
+    <p class="pn-sub">Preencha os campos obrigatórios (*). Na Conferência de Carnê você poderá ajustar vencimentos individuais caso haja exceções.</p>
+    <div class="r">
+      <label class="w"><span class="req">Pagador</span> <input id="nc_pagador" placeholder="NOME COMPLETO DO CLIENTE" autocomplete="off"></label>
+      <label><span class="req">Nº doc (base)</span> <input id="nc_doc" inputmode="numeric" placeholder="ex: 1890 ou 4022" autocomplete="off"></label>
+    </div>
+    <div class="r">
+      <label><span class="req">Qtd Parcelas</span> <input id="nc_qtd" type="number" min="1" step="1" value="1"></label>
+      <label><span class="req">Valor Parcela (R$)</span> <input id="nc_val" type="number" min="0.01" step="0.01" placeholder="0,00"></label>
+      <label><span class="req">1º Vencimento</span> <input id="nc_venc" type="date"></label>
+    </div>
+    <div class="r">
+      <label><span class="req">Data Documento</span> <input id="nc_dataDoc" type="date"></label>
+      <label>Banco
+        <select id="nc_banco">
+          <option>Sicredi</option>
+          <option>Banco do Brasil</option>
+        </select>
+      </label>
+    </div>
+    <div class="r">
+      <label>Telefone (WhatsApp) <input id="nc_tel" inputmode="numeric" maxlength="15" placeholder="(84) 99999-9999"></label>
+      <label><span class="req">Multa (%)</span> <input id="nc_multa" type="number" min="0" step="0.01" value="3"></label>
+      <label><span class="req">Mora/dia (%)</span> <input id="nc_mora" type="number" min="0" step="0.01" value="0.55"></label>
+    </div>
+    <div class="bt">
+      <span style="flex:1"></span>
+      <button class="pill" id="nc_cx">Cancelar</button>
+      <button class="pill p" id="nc_av">Avançar p/ Conferência</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: LOADING -->
+<div class="ov" id="ld" hidden>
+  <div class="pn" style="max-width:360px; text-align:center;">
+    <h2 id="ld_title" style="margin-bottom:8px;">Processando…</h2>
+    <small id="ld_sub">Aguarde um instante</small>
+  </div>
+</div>
+
+<!-- MODAL: CONFERÊNCIA / EDIÇÃO -->
+<div class="ov" id="mo" hidden>
+  <div class="pn" id="md"></div>
+</div>
+
+<!-- MODAL: CONFIRMAÇÃO CUSTOMIZADA (SUBSTITUI confirm()) -->
+<div class="ov" id="mcf" hidden>
+  <div class="pn" style="max-width:440px;">
+    <h2 id="cf_title">Confirmar ação</h2>
+    <p id="cf_msg" style="color:var(--ink-2); line-height:1.5; margin:0 0 20px;"></p>
+    <div class="bt">
+      <span style="flex:1"></span>
+      <button class="pill" id="cf_no">Cancelar</button>
+      <button class="pill danger" id="cf_yes">Confirmar</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: EDITAR WHATSAPP RÁPIDO -->
+<div class="ov" id="mwa" hidden>
+  <div class="pn" style="max-width:420px;">
+    <h2>WhatsApp do Pagador</h2>
+    <p class="pn-sub" id="wa_sub"></p>
+    <div class="r">
+      <label class="w">Telefone com DDD
+        <input id="wa_tel" inputmode="numeric" maxlength="15" placeholder="(84) 99999-9999">
+      </label>
+    </div>
+    <div class="bt">
+      <span style="flex:1"></span>
+      <button class="pill" id="wa_cx">Cancelar</button>
+      <button class="pill p" id="wa_sv">Salvar WhatsApp</button>
+    </div>
+  </div>
+</div>
+
+<!-- TOASTS (SUBSTITUI alert()) -->
+<div class="toast-wrap" id="toasts"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+import {
+  getFirestore,
+  collection,
+  doc,
+  setDoc,
+  deleteDoc,
+  onSnapshot,
+  writeBatch
+} from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+/* ==========================================================================
+   CONFIGURAÇÃO FIREBASE (TEMPO REAL E ACESSO REMOTO UNIVERSAL)
+   ========================================================================== */
+const DEFAULT_FIREBASE_CONFIG = {
+  apiKey: "AIzaSyA4zKwMqRn3BwQz_w-Tegtpv1BAw3RhBgw",
+  authDomain: "gestao-boletos-e6003.firebaseapp.com",
+  projectId: "gestao-boletos-e6003",
+  storageBucket: "gestao-boletos-e6003.firebasestorage.app",
+  messagingSenderId: "35983843580",
+  appId: "1:35983843580:web:5fe6966414e6273d2e7779",
+  measurementId: "G-JYTDQP9DKE"
+};
+
+const firebaseConfig = typeof __firebase_config !== 'undefined'
+  ? JSON.parse(__firebase_config)
+  : DEFAULT_FIREBASE_CONFIG;
+
+const appId = typeof __app_id !== 'undefined' ? __app_id : 'gestao-boletos-duo';
+
+const fbApp = initializeApp(firebaseConfig);
+const auth = getAuth(fbApp);
+const db = getFirestore(fbApp);
+
+const colBoletos = () => collection(db, 'artifacts', appId, 'public', 'data', 'boletos');
+const docBoleto = id => doc(db, 'artifacts', appId, 'public', 'data', 'boletos', id);
+const colContatos = () => collection(db, 'artifacts', appId, 'public', 'data', 'contatos');
+const docContato = key => doc(db, 'artifacts', appId, 'public', 'data', 'contatos', key);
+
+/* ==========================================================================
+   CONSTANTES E UTILITÁRIOS
+   ========================================================================== */
+const CID = {
+  1: 'Frutuoso Gomes',
+  2: 'Patu',
+  3: 'Lucrécia',
+  4: 'Antônio Martins'
+};
+const SIT = { carteira: 'Em carteira', pago: 'Pago', vencido: 'Vencido', negativado: 'Negativado' };
+
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const brl = n => Number(n || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+const fd = i => i ? i.split('-').reverse().join('/') : '—';
+const hoje = () => {
+  const d = new Date();
+  return new Date(d - d.getTimezoneOffset() * 6e4).toISOString().slice(0, 10);
+};
+const dias = b => Math.round((Date.parse(hoje()) - Date.parse(b.vencimento)) / 864e5);
+const nk = s => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toUpperCase().replace(/[^A-Z0-9]+/g, '_').replace(/^_|_$/g, '');
+const norm = s => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+const r2 = x => Math.round(x * 100) / 100;
+
+/* Máscaras e sanitização de integridade */
+function sanitizePagador(v) {
+  return String(v || '').toUpperCase().replace(/[^A-ZÀ-Ý\s]/g, '');
+}
+
+function sanitizeDoc(v) {
+  return String(v || '').replace(/\D/g, '');
+}
+
+function formatPhone(v) {
+  const d = String(v || '').replace(/\D/g, '').slice(0, 11);
+  if (!d) return '';
+  if (d.length <= 2) return `(${d}`;
+  if (d.length <= 6) return `(${d.slice(0, 2)}) ${d.slice(2)}`;
+  if (d.length <= 10) return `(${d.slice(0, 2)}) ${d.slice(2, 6)}-${d.slice(6)}`;
+  return `(${d.slice(0, 2)}) ${d.slice(2, 7)}-${d.slice(7)}`;
+}
+
+/**
+ * Extrai o documento base (sem o sufixo "-parcela")
+ */
+function getBaseDoc(docStr) {
+  const s = String(docStr || '').trim();
+  const m = s.match(/^(.*?)(?:-\d+)?$/);
+  return (m && m[1]) ? m[1] : s;
+}
+
+/**
+ * Extrai o número da OS removendo o primeiro dígito que identifica a cidade (1, 2, 3 ou 4)
+ * Ex: "1890" -> "890" | "4022" -> "022"
+ */
+function getOSNumber(baseDoc) {
+  const s = String(baseDoc || '').trim();
+  const m = s.match(/^([1234])\.?(\d+)$/);
+  return m ? m[2] : s;
+}
+
+/**
+ * Identifica cidade e OS a partir do nº do documento (inclui 4 = Antônio Martins)
+ */
+function parseDocMeta(docStr) {
+  const m = String(docStr || '').trim().match(/^([1234])\.?(\d+)(?:-(\d+))?$/);
+  return {
+    os: m ? m[2] : '',
+    cidade: m ? CID[m[1]] : ''
+  };
+}
+
+/* ==========================================================================
+   ESTADO GLOBAL
+   ========================================================================== */
+let B = [];
+let C = {};
+let edit = false;
+let fc = '';
+let M = {};
+let fbUser = null;
+let unsubBoletos = null;
+let unsubContatos = null;
+const openGroups = new Set();
+
+/* ==========================================================================
+   NOTIFICAÇÕES (TOAST), LOADING & CONFIRMAÇÃO CUSTOMIZADA
+   ========================================================================== */
+function setLoading(show, title = 'Processando…', sub = 'Aguarde um instante') {
+  $('#ld_title').textContent = title;
+  $('#ld_sub').textContent = sub;
+  $('#ld').hidden = !show;
+}
+
+function setRtStatus(state, text) {
+  const dot = $('#rtDot');
+  dot.className = 'rt-dot' + (state === 'on' ? ' on' : state === 'err' ? ' err' : '');
+  $('#rtTxt').textContent = text;
+}
+
+function toast(msg, type = 'info') {
+  const wrap = $('#toasts');
+  const el = document.createElement('div');
+  el.className = 'toast ' + (type === 'err' ? 'err' : type === 'ok' ? 'ok' : '');
+  el.textContent = msg;
+  wrap.appendChild(el);
+  setTimeout(() => {
+    el.style.opacity = '0';
+    el.style.transform = 'translateY(8px)';
+    el.style.transition = 'all .25s ease';
+    setTimeout(() => el.remove(), 260);
+  }, 3600);
+}
+
+let confirmCb = null;
+function askConfirm(title, message, onConfirm, confirmLabel = 'Confirmar') {
+  $('#cf_title').textContent = title;
+  $('#cf_msg').textContent = message;
+  $('#cf_yes').textContent = confirmLabel;
+  confirmCb = onConfirm;
+  $('#mcf').hidden = false;
+}
+
+$('#cf_no').onclick = () => { $('#mcf').hidden = true; confirmCb = null; };
+$('#cf_yes').onclick = async () => {
+  const fn = confirmCb;
+  $('#mcf').hidden = true;
+  confirmCb = null;
+  if (fn) await fn();
+};
+
+/* ==========================================================================
+   TEMA CLARO / ESCURO (EM MEMÓRIA)
+   ========================================================================== */
+function applyTheme(th) {
+  document.documentElement.setAttribute('data-theme', th);
+  [...$('#themeTg').children].forEach(btn => btn.classList.toggle('on', btn.dataset.th === th));
+}
+
+$('#themeTg').onclick = e => {
+  const btn = e.target.closest('button');
+  if (!btn || !btn.dataset.th) return;
+  applyTheme(btn.dataset.th);
+};
+
+/* ==========================================================================
+   FIRESTORE TEMPO REAL E REGRAS AUTOMÁTICAS DE SITUAÇÃO
+   ========================================================================== */
+function computeAutoSituacao(b) {
+  if (b.situacao === 'pago') return 'pago';
+  if (!b.vencimento) return b.situacao || 'carteira';
+  const d = dias(b);
+  const limiteNeg = Number(b.negDias) || 30;
+  if (d >= limiteNeg) return 'negativado';
+  if (d > 0) return 'vencido';
+  return 'carteira';
+}
+
+/**
+ * Normaliza boleto recebido da nuvem/backup:
+ * - Garante identificação de Antônio Martins (OS iniciada com 4) e demais cidades
+ * - Garante situação automática por vencimento
+ */
+function normalizeBoleto(raw) {
+  const meta = parseDocMeta(raw.doc);
+  const b = {
+    ...raw,
+    pagador: String(raw.pagador || '').trim().toUpperCase(),
+    os: raw.os || meta.os,
+    cidade: raw.cidade || meta.cidade,
+    valor: r2(Number(raw.valor) || 0),
+    parcela: Number(raw.parcela) || 1,
+    total: Number(raw.total) || 1,
+    multa: raw.multa !== undefined ? Number(raw.multa) : 3,
+    mora: raw.mora !== undefined ? Number(raw.mora) : 0.55,
+    negDias: Number(raw.negDias) || 30
+  };
+  b.situacao = computeAutoSituacao(b);
+  return b;
+}
+
+async function initFirebase() {
+  if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+    applyTheme('dark');
+  }
+  who();
+
+  try {
+    setRtStatus('load', 'Autenticando na nuvem…');
+    if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+      const cred = await signInWithCustomToken(auth, __initial_auth_token);
+      fbUser = cred.user;
+    } else {
+      const cred = await signInAnonymously(auth);
+      fbUser = cred.user;
+    }
+  } catch (err) {
+    console.warn('Auth anônima indisponível, tentando conexão direta:', err);
+    fbUser = { uid: 'guest' };
+  }
+
+  if (!fbUser) return;
+
+  // Listener em tempo real: Boletos
+  unsubBoletos = onSnapshot(
+    colBoletos(),
+    snap => {
+      const list = [];
+      const toAutoSync = [];
+      snap.forEach(dSnap => {
+        const raw = { id: dSnap.id, ...dSnap.data() };
+        const normB = normalizeBoleto(raw);
+        list.push(normB);
+        if (
+          normB.situacao !== raw.situacao ||
+          normB.cidade !== raw.cidade ||
+          normB.os !== raw.os
+        ) {
+          toAutoSync.push(normB);
+        }
+      });
+      B = list;
+      setRtStatus('on', 'Online · Tempo real');
+      render();
+
+      // Sincroniza em segundo plano boletos cuja situação ou cidade mudou automaticamente
+      if (toAutoSync.length > 0) {
+        syncBatchToCloud(toAutoSync).catch(e => console.warn('Auto-sync:', e));
+      }
+    },
+    err => {
+      console.error('Erro Firestore boletos:', err);
+      setRtStatus('err', 'Sem permissão no Firestore (verifique as Regras)');
+      toast('Erro ao ler dados da nuvem: verifique as Regras do Firestore.', 'err');
+    }
+  );
+
+  // Listener em tempo real: Contatos (WhatsApp)
+  unsubContatos = onSnapshot(
+    colContatos(),
+    snap => {
+      const map = {};
+      snap.forEach(dSnap => {
+        const data = dSnap.data();
+        if (data && data.telefone) map[dSnap.id] = formatPhone(data.telefone);
+      });
+      C = map;
+      render();
+    },
+    err => {
+      console.error('Erro Firestore contatos:', err);
+    }
+  );
+}
+
+async function syncBatchToCloud(items) {
+  if (!fbUser || !items.length) return;
+  const CHUNK = 400;
+  for (let i = 0; i < items.length; i += CHUNK) {
+    const batch = writeBatch(db);
+    items.slice(i, i + CHUNK).forEach(b => {
+      batch.set(docBoleto(b.id), b);
+    });
+    await batch.commit();
+  }
+}
+
+async function put(b) {
+  if (!fbUser) return b;
+  const id = b.id || (String(Date.now()) + Math.random().toString(36).slice(2, 6));
+  const updated = normalizeBoleto({ ...b, id });
+  await setDoc(docBoleto(id), updated);
+  return updated;
+}
+
+async function del(id) {
+  if (!fbUser) return;
+  await deleteDoc(docBoleto(id));
+  toast('Parcela excluída com sucesso.', 'ok');
+}
+
+async function delGroup(groupKey) {
+  if (!fbUser) return;
+  const targets = B.filter(b => (b.pagador + '|' + getBaseDoc(b.doc)) === groupKey);
+  if (!targets.length) return;
+  setLoading(true, 'Excluindo carnê…', `Removendo ${targets.length} parcela(s)`);
+  try {
+    const CHUNK = 400;
+    for (let i = 0; i < targets.length; i += CHUNK) {
+      const batch = writeBatch(db);
+      targets.slice(i, i + CHUNK).forEach(b => batch.delete(docBoleto(b.id)));
+      await batch.commit();
+    }
+    openGroups.delete(groupKey);
+    toast(`Carnê removido (${targets.length} parcela${targets.length > 1 ? 's' : ''}).`, 'ok');
+  } catch (err) {
+    toast('Erro ao excluir carnê: ' + err.message, 'err');
+  } finally {
+    setLoading(false);
+  }
+}
+
+async function delAllBoletos() {
+  if (!fbUser || !B.length) return;
+  setLoading(true, 'Apagando todos os boletos…', `Removendo ${B.length} registro(s) da nuvem`);
+  try {
+    const targets = [...B];
+    const CHUNK = 400;
+    for (let i = 0; i < targets.length; i += CHUNK) {
+      const batch = writeBatch(db);
+      targets.slice(i, i + CHUNK).forEach(b => batch.delete(docBoleto(b.id)));
+      await batch.commit();
+    }
+    openGroups.clear();
+    toast('Todos os boletos foram apagados da nuvem.', 'ok');
+  } catch (err) {
+    toast('Erro ao apagar boletos: ' + err.message, 'err');
+  } finally {
+    setLoading(false);
+  }
+}
+
+async function setTel(nome, t) {
+  if (!fbUser) return;
+  const k = nk(nome);
+  if (!k) return;
+  const formatted = formatPhone(t);
+  await setDoc(docContato(k), { pagador: nome.trim().toUpperCase(), telefone: formatted });
+}
+
+/* ==========================================================================
+   CÁLCULO DE MULTA/MORA E ALERTAS
+   ========================================================================== */
+function calc(b) {
+  if (b.situacao === 'pago') return null;
+  const d = dias(b);
+  if (d <= 0) return null;
+  const multa = r2(b.valor * (b.multa || 0) / 100);
+  const mora = r2(b.valor * (b.mora || 0) / 100 * d);
+  return { d, multa, mora, total: r2(b.valor + multa + mora) };
+}
+
+function alerta(b) {
+  if (b.situacao === 'pago') return null;
+  const d = dias(b);
+  if (b.situacao === 'negativado') return ['bad', `Negativado (${d}d de atraso)`];
+  if (b.situacao === 'vencido') return ['bad', `Vencido há ${d}d`];
+  if (b.situacao === 'carteira' && d > -6 && d <= 0) {
+    return ['warn', d === 0 ? 'Vence hoje' : `Vence em ${-d}d`];
+  }
+  return null;
+}
+
+/* ==========================================================================
+   WHATSAPP · MENSAGEM ORIENTADA AO PAGADOR (AGRUPADA POR CARNÊ / OS)
+   ========================================================================== */
+function waGroup(group) {
+  const telRaw = (C[nk(group.pagador)] || '').replace(/\D/g, '');
+  if (!telRaw) {
+    openWhatsModal(group.pagador);
+    return;
+  }
+
+  const primeiroNomeRaw = group.pagador.trim().split(/\s+/)[0] || 'cliente';
+  const nome = primeiroNomeRaw.charAt(0).toUpperCase() + primeiroNomeRaw.slice(1).toLowerCase();
+  const osNum = getOSNumber(group.baseDoc);
+  const refDebito = osNum ? `OS nº ${osNum}` : `documento nº ${group.baseDoc}`;
+
+  // Ordena todas as parcelas do carnê por vencimento
+  const todasParcelas = [...group.boletos].sort((a, b) => a.vencimento.localeCompare(b.vencimento));
+  const atrasadas = todasParcelas.filter(b => b.situacao === 'vencido' || b.situacao === 'negativado');
+  const emAberto = todasParcelas.filter(b => b.situacao === 'carteira');
+
+  let msg = '';
+
+  if (atrasadas.length > 0) {
+    // Cenário 1: Uma ou mais parcelas atrasadas neste carnê
+    let totalPendente = 0;
+    const linhas = atrasadas.map(b => {
+      const c = calc(b);
+      const valAtual = c ? c.total : b.valor;
+      totalPendente = r2(totalPendente + valAtual);
+      return `• Parcela ${b.parcela}/${b.total} (venc. ${fd(b.vencimento)}) — ${brl(valAtual)}`;
+    });
+
+    const plural = atrasadas.length > 1
+      ? `${atrasadas.length} parcelas em aberto`
+      : `1 parcela em aberto`;
+
+    msg =
+      `Olá, ${nome}! Aqui é do financeiro das Óticas Duo.\n` +
+      `Identificamos ${plural} referente à sua *${refDebito}*:\n\n` +
+      `${linhas.join('\n')}\n\n` +
+      `*Valor total atualizado:* ${brl(totalPendente)}\n\n` +
+      `Caso já tenha efetuado o pagamento, por favor desconsidere esta mensagem. Qualquer dúvida ou para negociar, estamos à disposição!`;
+  } else if (emAberto.length > 0) {
+    // Cenário 2: Cliente em dia -> lembrete para a próxima parcela a vencer
+    const prox = emAberto[0];
+    const d = dias(prox);
+    const quando = d === 0
+      ? `vence *hoje (${fd(prox.vencimento)})*`
+      : `vence em *${fd(prox.vencimento)}*`;
+
+    msg =
+      `Olá, ${nome}! Aqui é do financeiro das Óticas Duo.\n` +
+      `Passando para lembrar que a próxima parcela da sua *${refDebito}* ` +
+      `(parcela ${prox.parcela}/${prox.total}), no valor de *${brl(prox.valor)}*, ${quando}.\n\n` +
+      `Se precisar da segunda via ou de qualquer auxílio, estamos à disposição!`;
+  } else {
+    toast('Todas as parcelas deste carnê já estão quitadas.', 'ok');
+    return;
+  }
+
+  const phone = telRaw.length <= 11 ? '55' + telRaw : telRaw;
+  window.open('https://wa.me/' + phone + '?text=' + encodeURIComponent(msg), '_blank');
+}
+
+/* Modal rápido para cadastrar/editar WhatsApp do pagador */
+let waTargetPagador = '';
+function openWhatsModal(pagador) {
+  waTargetPagador = pagador;
+  $('#wa_sub').textContent = `Pagador: ${pagador}`;
+  $('#wa_tel').value = C[nk(pagador)] || '';
+  $('#mwa').hidden = false;
+  setTimeout(() => $('#wa_tel').focus(), 60);
+}
+$('#wa_cx').onclick = () => { $('#mwa').hidden = true; };
+$('#wa_sv').onclick = async () => {
+  const tel = $('#wa_tel').value.trim();
+  if (!tel) {
+    toast('Informe um número de telefone válido.', 'err');
+    return;
+  }
+  await setTel(waTargetPagador, tel);
+  $('#mwa').hidden = true;
+  render();
+  toast('WhatsApp salvo com sucesso!', 'ok');
+};
+
+/* ==========================================================================
+   LEITURA DE PDF
+   ========================================================================== */
+async function lerPDF(file) {
+  pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+  const pdf = await pdfjsLib.getDocument({ data: await file.arrayBuffer() }).promise;
+  const rows = [];
+  for (let i = 1; i <= pdf.numPages; i++) {
+    const tc = await (await pdf.getPage(i)).getTextContent();
+    const text = tc.items.map(x => x.str).join(' ').replace(/\s+/g, ' ');
+    const blocks = text.split(/Local de Pagamento/i);
+    for (let j = 1; j < blocks.length; j++) {
+      const r = parse(blocks[j]);
+      if (r && r.pagador && r.valor) rows.push(r);
+    }
+  }
+  return rows;
+}
+
+function parse(t) {
+  const g = re => (t.match(re) || [])[1];
+  const dt = s => s ? s.split('/').reverse().join('-') : '';
+  const num = s => s ? parseFloat(s.replace(/\./g, '').replace(',', '.')) : 0;
+
+  const allDates = [...new Set((t.match(/\d{2}\/\d{2}\/\d{4}/g) || []).map(dt))].sort();
+  if (allDates.length === 0) return null;
+
+  const venc = allDates[allDates.length - 1];
+  const dataDoc = allDates[0] || venc;
+
+  const v = num(g(/R\$?\s*([\d.]+,\d{2})/i)) || num(g(/Valor do Documento.*?([\d.]+,\d{2})/i));
+  const pc = t.match(/Parcela\s*\/\s*Plano\s*(\d{2,})\/(\d{2,})/i) || [];
+  const dcMatch = t.match(/N[°º]? do Documento\s*([A-Za-z0-9.-]+)/i);
+  const dc = dcMatch ? dcMatch[1] : '';
+
+  let pagador = g(/Pagador\s+(.*?)\s*(?:-|\d{11}|Recibo|CNPJ|CPF|Av\.|Rua|$)/i) || '';
+  pagador = pagador.replace(/([A-ZÀ-ÿ\s]+).*/, '$1').trim();
+
+  let banco = 'Sicredi';
+  if (/Banco do Brasil|001-/i.test(t)) banco = 'Banco do Brasil';
+
+  return {
+    on: true,
+    pagador,
+    doc: dc,
+    parcela: +pc[1] || (dc ? +(dc.split('-')[1] || 1) : 1),
+    total: +pc[2] || 1,
+    vencimento: venc,
+    valor: v,
+    dataDoc,
+    banco,
+    situacao: 'carteira',
+    multa: num(g(/multa de\s*([\d,.]+)\s*%/i)) || 3,
+    mora: num(g(/mora\s+di[aá]ria\s+de\s*([\d,.]+)\s*%/i)) || 0.55,
+    negDias: +g(/negativar\s+ap[oó]s\s+(\d+)\s+dias/i) || 30
+  };
+}
+
+/* ==========================================================================
+   MODAL DE CONFERÊNCIA DE CARNÊ / IMPORTAÇÃO / EDIÇÃO
+   ========================================================================== */
+/**
+ * @param {Array} rows - Parcelas a exibir
+ * @param {Object} cm - Campos comuns (telefone, linkOS, multa, mora)
+ * @param {string} title - Título do modal
+ * @param {boolean} isEdit - Se é edição de boleto existente
+ * @param {boolean} lockCarneFields - Se true (Conferência de Carnê), bloqueia pagador, doc, parcela, total, dataDoc e banco; vencimento permanece editável
+ */
+function modal(rows, cm, title, isEdit, lockCarneFields = false) {
+  M = { rows, isEdit, lockCarneFields };
+  $('#md').innerHTML = `
+    <h2>${esc(title)}</h2>
+    ${lockCarneFields ? '<p class="pn-sub">🔒 Campos imutáveis nesta conferência: Pagador, Nº do documento, Parcelas, Data do documento e Banco emissor. Vencimento e Valor podem ser ajustados para exceções.</p>' : ''}
+    <div class="cm">
+      <label>Telefone (WhatsApp)<input id="m_t" inputmode="numeric" maxlength="15" value="${esc(formatPhone(cm.telefone))}" placeholder="(84) 99999-9999"></label>
+      <label>Link da OS<input id="m_l" value="${esc(cm.linkOS)}" placeholder="https://…"></label>
+      <label class="n">Multa (%)<input id="m_m" type="number" min="0" step="0.01" value="${cm.multa}"></label>
+      <label class="n">Mora/dia (%)<input id="m_d" type="number" min="0" step="0.01" value="${cm.mora}"></label>
+    </div>
+    <div id="rw"></div>
+    <div class="bt">
+      ${isEdit ? '' : '<button class="pill" id="addr">+ Parcela (Manual)</button>'}
+      <span style="flex:1"></span>
+      <button class="pill" id="cx">Cancelar</button>
+      <button class="pill p" id="sv">Confirmar e Salvar</button>
+    </div>
+  `;
+  $('#m_t').addEventListener('input', e => { e.target.value = formatPhone(e.target.value); });
+  drawRows();
+  $('#mo').hidden = false;
+  $('#cx').onclick = () => { $('#mo').hidden = true; };
+  $('#sv').onclick = salvar;
+
+  if ($('#addr')) {
+    $('#addr').onclick = () => {
+      const l = { ...M.rows[M.rows.length - 1], on: true, dup: false };
+      delete l.id;
+      l.parcela = (+l.parcela || 0) + 1;
+      if (l.vencimento) {
+        const d = new Date(l.vencimento + 'T12:00:00Z');
+        d.setUTCMonth(d.getUTCMonth() + 1);
+        l.vencimento = d.toISOString().slice(0, 10);
+      }
+      if (l.doc) {
+        l.doc = /-\d+$/.test(l.doc)
+          ? String(l.doc).replace(/-\d+$/, '-' + String(l.parcela))
+          : String(l.doc) + '-' + String(l.parcela);
+      }
+      M.rows.push(l);
+      drawRows();
+    };
+  }
+}
+
+function drawRows() {
+  const lk = !!M.lockCarneFields;
+  const ro = lk ? 'readonly tabindex="-1" title="Campo imutável na conferência de carnê"' : '';
+  const dis = lk ? 'disabled title="Campo imutável na conferência de carnê"' : '';
+  const lkIcon = lk ? '🔒 ' : '';
+
+  const bo = v => ['', 'Sicredi', 'Banco do Brasil']
+    .map(x => `<option value="${esc(x)}" ${x === v ? 'selected' : ''}>${x || 'Selecione…'}</option>`).join('');
+  const so = v => Object.entries(SIT)
+    .map(([k, n]) => `<option value="${k}" ${k === v ? 'selected' : ''}>${n}</option>`).join('');
+
+  $('#rw').innerHTML = M.rows.map((r, i) => `
+    <div class="r" data-i="${i}">
+      ${M.isEdit ? '' : `<label class="n">Incluir<input type="checkbox" data-f="on" ${r.on ? 'checked' : ''}></label>`}
+      <label class="w"><span class="lock-lbl">${lkIcon}Pagador</span><input data-f="pagador" value="${esc(r.pagador)}" ${ro}></label>
+      <label><span class="lock-lbl">${lkIcon}Nº do documento</span><input data-f="doc" value="${esc(r.doc)}" placeholder="3064-1" ${ro}></label>
+      <label class="n"><span class="lock-lbl">${lkIcon}Parcela</span><input type="number" min="1" data-f="parcela" value="${r.parcela}" ${ro}></label>
+      <label class="n"><span class="lock-lbl">${lkIcon}De</span><input type="number" min="1" data-f="total" value="${r.total}" ${ro}></label>
+      <label>Vencimento<input type="date" data-f="vencimento" value="${esc(r.vencimento)}"></label>
+      <label>Valor (R$)<input type="number" step="0.01" data-f="valor" value="${r.valor}"></label>
+      <label><span class="lock-lbl">${lkIcon}Data do documento</span><input type="date" data-f="dataDoc" value="${esc(r.dataDoc)}" ${ro}></label>
+      <label><span class="lock-lbl">${lkIcon}Banco emissor</span><select data-f="banco" ${dis}>${bo(r.banco)}</select></label>
+      <label style="display:none">Situação<select data-f="situacao">${so(r.situacao)}</select></label>
+      ${r.dup ? '<span class="al bad" style="flex:1 0 100%">Já cadastrado: desmarcado para não duplicar</span>' : ''}
+    </div>
+  `).join('');
+}
+
+document.addEventListener('input', e => {
+  const f = e.target.dataset.f;
+  const r = e.target.closest('.r');
+  if (!f || !r) return;
+  if (e.target.readOnly || e.target.disabled) return;
+  if (f === 'pagador') e.target.value = sanitizePagador(e.target.value);
+  M.rows[+r.dataset.i][f] = e.target.type === 'checkbox' ? e.target.checked : e.target.value;
+});
+
+document.addEventListener('change', e => {
+  if (e.target.dataset.f === 'pagador' && !$('#m_t').value) {
+    const t = C[nk(e.target.value)];
+    if (t) $('#m_t').value = formatPhone(t);
+  }
+});
+
+async function salvar() {
+  const tel = formatPhone($('#m_t').value.trim());
+  const lk = $('#m_l').value.trim();
+  const mu = +$('#m_m').value || 0;
+  const mo = +$('#m_d').value || 0;
+  const ok = M.rows.filter(r => r.on !== false);
+
+  if (!ok.length) {
+    toast('Marque ao menos uma parcela para incluir.', 'err');
+    return;
+  }
+  for (const r of ok) {
+    if (!String(r.pagador).trim() || !r.vencimento || !(+r.valor > 0)) {
+      toast('Preencha pagador, vencimento e valor em todas as parcelas incluídas.', 'err');
+      return;
+    }
+  }
+
+  setLoading(true, 'Salvando na nuvem…', `Gravando ${ok.length} parcela(s)`);
+  try {
+    const toSave = ok.map(r => {
+      const meta = parseDocMeta(r.doc);
+      const id = r.id || (String(Date.now()) + Math.random().toString(36).slice(2, 6));
+      return normalizeBoleto({
+        id,
+        pagador: sanitizePagador(r.pagador).trim(),
+        doc: r.doc || '',
+        os: meta.os,
+        cidade: meta.cidade,
+        parcela: +r.parcela || 1,
+        total: +r.total || 1,
+        vencimento: r.vencimento,
+        dataDoc: r.dataDoc || '',
+        valor: r2(+r.valor),
+        banco: r.banco || '',
+        situacao: r.situacao || 'carteira',
+        linkOS: lk,
+        multa: mu,
+        mora: mo,
+        negDias: r.negDias || 30
+      });
+    });
+
+    await syncBatchToCloud(toSave);
+
+    if (tel) {
+      for (const n of new Set(toSave.map(r => r.pagador))) {
+        await setTel(n, tel);
+      }
+    }
+    $('#mo').hidden = true;
+    toast(`${toSave.length} parcela${toSave.length > 1 ? 's salvas' : ' salva'} na nuvem!`, 'ok');
+  } catch (err) {
+    toast('Erro ao salvar na nuvem: ' + err.message, 'err');
+  } finally {
+    setLoading(false);
+  }
+}
+
+/* ==========================================================================
+   MÁSCARAS EM TEMPO REAL (GERAR CARNÊ & MODAL WHATSAPP)
+   ========================================================================== */
+$('#nc_pagador').addEventListener('input', e => {
+  const pos = e.target.selectionStart;
+  e.target.value = sanitizePagador(e.target.value);
+  try { e.target.setSelectionRange(pos, pos); } catch (_) {}
+});
+$('#nc_doc').addEventListener('input', e => {
+  e.target.value = sanitizeDoc(e.target.value);
+});
+$('#nc_tel').addEventListener('input', e => {
+  e.target.value = formatPhone(e.target.value);
+});
+$('#wa_tel').addEventListener('input', e => {
+  e.target.value = formatPhone(e.target.value);
+});
+
+/* ==========================================================================
+   GERAR CARNÊ (VALIDAÇÕES OBRIGATÓRIAS E DATAS)
+   ========================================================================== */
+$('#nc_av').onclick = () => {
+  const pagador = sanitizePagador($('#nc_pagador').value).trim();
+  const baseDoc = sanitizeDoc($('#nc_doc').value).trim();
+  const qtdRaw = $('#nc_qtd').value.trim();
+  const valRaw = $('#nc_val').value.trim();
+  const vencStr = $('#nc_venc').value;
+  const dataDoc = $('#nc_dataDoc').value;
+  const banco = $('#nc_banco').value;
+  const multaRaw = $('#nc_multa').value.trim();
+  const moraRaw = $('#nc_mora').value.trim();
+  const tel = formatPhone($('#nc_tel').value);
+
+  const qtd = parseInt(qtdRaw, 10);
+  const val = parseFloat(valRaw);
+  const multa = parseFloat(multaRaw);
+  const mora = parseFloat(moraRaw);
+
+  // 1. Validação de todos os campos obrigatórios
+  if (!pagador) {
+    toast('Informe o nome do Pagador (apenas letras).', 'err');
+    $('#nc_pagador').focus();
+    return;
+  }
+  if (!baseDoc) {
+    toast('Informe o Nº do documento (apenas números).', 'err');
+    $('#nc_doc').focus();
+    return;
+  }
+  if (!qtdRaw || isNaN(qtd) || qtd < 1) {
+    toast('Informe uma quantidade válida de parcelas (mínimo 1).', 'err');
+    $('#nc_qtd').focus();
+    return;
+  }
+  if (!valRaw || isNaN(val) || val <= 0) {
+    toast('Informe o valor da parcela (maior que zero).', 'err');
+    $('#nc_val').focus();
+    return;
+  }
+  if (!vencStr) {
+    toast('Informe a data do 1º Vencimento.', 'err');
+    $('#nc_venc').focus();
+    return;
+  }
+  if (!dataDoc) {
+    toast('Informe a Data do Documento.', 'err');
+    $('#nc_dataDoc').focus();
+    return;
+  }
+  if (multaRaw === '' || isNaN(multa) || multa < 0) {
+    toast('Informe a Multa (%) (0 ou maior).', 'err');
+    $('#nc_multa').focus();
+    return;
+  }
+  if (moraRaw === '' || isNaN(mora) || mora < 0) {
+    toast('Informe a Mora ao dia (%) (0 ou maior).', 'err');
+    $('#nc_mora').focus();
+    return;
+  }
+
+  // 2. Validações de integridade das datas
+  const todayStr = hoje();
+  if (dataDoc > todayStr) {
+    toast('A Data do Documento não pode ser maior que a data atual.', 'err');
+    $('#nc_dataDoc').focus();
+    return;
+  }
+  if (dataDoc > vencStr) {
+    toast('A Data do Documento não pode ser maior que o 1º Vencimento.', 'err');
+    $('#nc_dataDoc').focus();
+    return;
+  }
+
+  const vencDate = new Date(vencStr + 'T12:00:00Z');
+  const rows = [];
+
+  for (let i = 1; i <= qtd; i++) {
+    const d = new Date(vencDate);
+    d.setUTCMonth(d.getUTCMonth() + (i - 1));
+    const v = d.toISOString().slice(0, 10);
+    const docNum = qtd > 1 ? `${baseDoc}-${i}` : baseDoc;
+
+    rows.push({
+      on: true,
+      pagador,
+      doc: docNum,
+      parcela: i,
+      total: qtd,
+      vencimento: v,
+      valor: val,
+      dataDoc,
+      banco,
+      situacao: 'carteira',
+      multa,
+      mora
+    });
+  }
+
+  $('#mnc').hidden = true;
+  // lockCarneFields = true na tela "Conferência de Carnê"
+  modal(
+    rows,
+    { telefone: tel, linkOS: '', multa, mora },
+    'Conferência de Carnê',
+    false,
+    true
+  );
+};
+
+$('#nc_cx').onclick = () => { $('#mnc').hidden = true; };
+
+$('#nb').onclick = () => {
+  $('#nc_pagador').value = '';
+  $('#nc_doc').value = '';
+  $('#nc_qtd').value = '1';
+  $('#nc_val').value = '';
+  $('#nc_venc').value = '';
+  $('#nc_dataDoc').value = hoje();
+  $('#nc_dataDoc').max = hoje();
+  $('#nc_tel').value = '';
+  $('#nc_multa').value = '3';
+  $('#nc_mora').value = '0.55';
+  $('#nc_banco').value = 'Sicredi';
+  $('#mnc').hidden = false;
+  setTimeout(() => $('#nc_pagador').focus(), 60);
+};
+
+/* ==========================================================================
+   IMPORTAR BACKUP JSON PARA A NUVEM (COM ANTÔNIO MARTINS AUTOMÁTICO)
+   ========================================================================== */
+$('#ibJson').onclick = () => $('#jsonFile').click();
+$('#jsonFile').onchange = async e => {
+  const file = e.target.files[0];
+  e.target.value = '';
+  if (!file) return;
+
+  try {
+    const rawText = await file.text();
+    const parsed = JSON.parse(rawText);
+
+    let boletosArr = [];
+    if (Array.isArray(parsed)) {
+      boletosArr = parsed;
+    } else if (parsed.duo_b) {
+      boletosArr = typeof parsed.duo_b === 'string' ? JSON.parse(parsed.duo_b) : parsed.duo_b;
+    }
+
+    let contatosObj = {};
+    if (parsed.duo_c) {
+      contatosObj = typeof parsed.duo_c === 'string' ? JSON.parse(parsed.duo_c) : parsed.duo_c;
+    }
+
+    if (!Array.isArray(boletosArr) || !boletosArr.length) {
+      toast('Nenhum boleto encontrado neste arquivo JSON.', 'err');
+      return;
+    }
+
+    const totalContatos = Object.keys(contatosObj || {}).length;
+    askConfirm(
+      'Importar Backup para a Nuvem?',
+      `Foram encontrados ${boletosArr.length} boleto(s) e ${totalContatos} telefone(s). Os títulos iniciados com "4" serão automaticamente vinculados à loja de Antônio Martins. Deseja importar agora?`,
+      async () => {
+        setLoading(true, 'Importando backup…', `Enviando ${boletosArr.length} boleto(s) para o Firebase`);
+        try {
+          const normalized = boletosArr.map(raw => {
+            const id = raw.id || (String(Date.now()) + Math.random().toString(36).slice(2, 6));
+            return normalizeBoleto({ ...raw, id });
+          });
+
+          await syncBatchToCloud(normalized);
+
+          // Envia contatos em lotes
+          const contatoEntries = Object.entries(contatosObj || {}).filter(([, tel]) => String(tel || '').trim());
+          const CHUNK = 400;
+          for (let i = 0; i < contatoEntries.length; i += CHUNK) {
+            const batch = writeBatch(db);
+            contatoEntries.slice(i, i + CHUNK).forEach(([k, tel]) => {
+              batch.set(docContato(k), { telefone: formatPhone(tel) });
+            });
+            await batch.commit();
+          }
+
+          toast(`Backup importado com sucesso! ${normalized.length} boletos e ${contatoEntries.length} contatos sincronizados.`, 'ok');
+        } catch (err) {
+          toast('Erro ao enviar backup para a nuvem: ' + err.message, 'err');
+        } finally {
+          setLoading(false);
+        }
+      },
+      'Importar agora'
+    );
+  } catch (err) {
+    toast('Arquivo JSON inválido: ' + err.message, 'err');
+  }
+};
+
+/* ==========================================================================
+   RENDERIZAÇÃO DA LISTA AGRUPADA (VALOR ATUALIZADO ANTES DO DETALHAMENTO)
+   ========================================================================== */
+let currentGroups = {};
+
+function toggleGroup(key) {
+  if (openGroups.has(key)) openGroups.delete(key);
+  else openGroups.add(key);
+  render();
+}
+
+function render() {
+  const q = norm($('#q').value);
+  const fb_ = $('#fb').value;
+  const fs = $('#fs').value;
+  const fm = $('#fm').value;
+
+  const hasFilters = Boolean(q || fb_ || fs || fm || fc);
+  $('#clrF').style.display = hasFilters ? 'inline-flex' : 'none';
+
+  // Filtra boletos respeitando todos os critérios
+  const L = B.filter(b =>
+    (!fc || b.cidade === fc) &&
+    (!fb_ || b.banco === fb_) &&
+    (!fs || b.situacao === fs) &&
+    (!fm || (b.dataDoc || '').startsWith(fm)) &&
+    (!q || norm([b.pagador, b.doc, getOSNumber(getBaseDoc(b.doc)), b.cidade, b.banco, C[nk(b.pagador)]].join(' ')).includes(q))
+  ).sort((a, b) => a.vencimento.localeCompare(b.vencimento));
+
+  // KPIs
+  const k = { carteira: 0, pago: 0, vencido: 0, negativado: 0 };
+  L.forEach(b => {
+    const c = calc(b);
+    k[b.situacao] += c ? c.total : b.valor;
+  });
+
+  $('#kp').innerHTML = [
+    ['Em carteira', 'carteira', '#4c9ff0'],
+    ['Vencido (atualizado)', 'vencido', '#f59f00'],
+    ['Negativado (atualizado)', 'negativado', '#3b4252'],
+    ['Recebido', 'pago', '#2fa866']
+  ].map(([n, s, c]) => `
+    <div class="k">
+      <i class="dot" style="background:${c}"></i><small>${n}</small>
+      <b>${brl(k[s])}</b>
+    </div>
+  `).join('');
+
+  // Chips de cidades (inclui Antônio Martins)
+  $('#chips').innerHTML = ['', ...Object.values(CID)]
+    .map(c => `<button class="chip ${c === fc ? 'on' : ''}" data-c="${esc(c)}">${c || 'Todas as cidades'}</button>`)
+    .join('');
+
+  // Agrupamento por Pagador + Nº documento base (Carnê)
+  const groups = {};
+  L.forEach(b => {
+    const bd = getBaseDoc(b.doc);
+    const key = b.pagador + '|' + bd;
+    if (!groups[key]) {
+      groups[key] = {
+        key,
+        pagador: b.pagador,
+        baseDoc: bd,
+        osNum: getOSNumber(bd),
+        boletos: [],
+        totalVal: 0,
+        totalAtrasadoAtual: 0,
+        cidade: b.cidade,
+        banco: b.banco
+      };
+    }
+    groups[key].boletos.push(b);
+    groups[key].totalVal = r2(groups[key].totalVal + b.valor);
+    if (b.situacao === 'vencido' || b.situacao === 'negativado') {
+      const c = calc(b);
+      groups[key].totalAtrasadoAtual = r2(groups[key].totalAtrasadoAtual + (c ? c.total : b.valor));
+    }
+  });
+
+  currentGroups = groups;
+  const groupList = Object.values(groups);
+
+  $('#rows').innerHTML = groupList.map(g => {
+    const isOpen = openGroups.has(g.key);
+    const qLen = g.boletos.length;
+    const pagas = g.boletos.filter(b => b.situacao === 'pago').length;
+    const atrasadas = g.boletos.filter(b => b.situacao === 'vencido' || b.situacao === 'negativado');
+    const negs = g.boletos.filter(b => b.situacao === 'negativado').length;
+    const emAberto = g.boletos.filter(b => b.situacao === 'carteira');
+    const pct = Math.round((pagas / qLen) * 100);
+    const tel = C[nk(g.pagador)] || '';
+
+    // Botão de WhatsApp orientado ao pagador/carnê (disponível também para visualizadores)
+    let waBtn = '';
+    if (atrasadas.length > 0) {
+      waBtn = tel
+        ? `<button class="ic wa-warn" data-wag="${esc(g.key)}" title="Enviar cobrança consolidada das parcelas em atraso">💬 Cobrar (${atrasadas.length})</button>`
+        : `<button class="ic off" data-addtel="${esc(g.pagador)}" title="Clique para cadastrar o WhatsApp">+ Whats</button>`;
+    } else if (emAberto.length > 0) {
+      waBtn = tel
+        ? `<button class="ic wa" data-wag="${esc(g.key)}" title="Enviar lembrete da próxima parcela a vencer">💬 Lembrar</button>`
+        : `<button class="ic off" data-addtel="${esc(g.pagador)}" title="Clique para cadastrar o WhatsApp">+ Whats</button>`;
+    } else {
+      waBtn = `<span class="b pago">✓ Quitado</span>`;
+    }
+
+    // Tag de resumo na linha do carnê
+    let statusSummary = '';
+    if (negs > 0) {
+      statusSummary = `<span class="mini-tag negativado">${negs} negativada${negs > 1 ? 's' : ''}</span>`;
+    } else if (atrasadas.length > 0) {
+      statusSummary = `<span class="mini-tag vencido">${atrasadas.length} vencida${atrasadas.length > 1 ? 's' : ''}</span>`;
+    } else if (pagas === qLen) {
+      statusSummary = `<span class="mini-tag pago">Em dia</span>`;
+    }
+
+    return `
+      <tr class="grp-row ${isOpen ? 'is-open' : ''}" data-toggle="${esc(g.key)}">
+        <td>
+          <b>${esc(g.pagador)}</b><br>
+          <small>${esc(g.cidade || 'Cidade n/i')} · ${esc(g.banco || 'Banco n/i')}${tel ? ' · ' + esc(tel) : ''}</small>
+        </td>
+        <td>
+          <b>${esc(g.baseDoc || '—')}</b>
+          ${g.osNum && g.osNum !== g.baseDoc ? `<br><small>OS nº ${esc(g.osNum)}</small>` : ''}
+        </td>
+        <td>
+          <div>${qLen} parcela${qLen > 1 ? 's' : ''} ${statusSummary}</div>
+          <div class="prog-wrap">
+            <div class="prog-bar"><div class="prog-fill" style="width:${pct}%"></div></div>
+            <small>${pagas}/${qLen} paga${pagas !== 1 ? 's' : ''}</small>
+          </div>
+        </td>
+        <td>
+          <b>${brl(g.totalVal)}</b>
+          ${g.totalAtrasadoAtual > 0 ? `<br><small style="color:var(--bad); font-weight:700;" title="Soma atualizada (com multa e mora) das parcelas atrasadas">Atraso atual.: ${brl(g.totalAtrasadoAtual)}</small>` : ''}
+        </td>
+        <td class="ac">
+          ${waBtn}
+          <button class="ic" data-toggle="${esc(g.key)}">${isOpen ? 'Ocultar' : 'Detalhar'} <span class="chev">▼</span></button>
+          <button class="ic rm ed" data-rmg="${esc(g.key)}" title="Excluir todas as parcelas deste carnê">Excluir carnê</button>
+        </td>
+      </tr>
+      ${isOpen ? `
+      <tr class="det-tr">
+        <td colspan="5">
+          <div class="det-box">
+            <table>
+              <thead>
+                <tr>
+                  <th>Parcela / Doc</th>
+                  <th>Vencimento</th>
+                  <th>Valor</th>
+                  <th>Atualizado</th>
+                  <th>Situação</th>
+                  <th class="ac col-ed">Ações</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${g.boletos.map(b => {
+                  const c = calc(b);
+                  const a = alerta(b);
+                  return `
+                    <tr>
+                      <td><b>${b.parcela}/${b.total}</b><br><small>${esc(b.doc)}</small></td>
+                      <td>${fd(b.vencimento)}</td>
+                      <td>${brl(b.valor)}</td>
+                      <td>${c ? `<b style="color:var(--bad)" title="Multa ${brl(c.multa)} + mora ${brl(c.mora)}">${brl(c.total)}</b><br><small>${c.d}d de atraso</small>` : '—'}</td>
+                      <td>
+                        <span class="b vw ${b.situacao}">${SIT[b.situacao]}</span>
+                        <select class="st ed" data-sit="${b.id}">
+                          ${Object.entries(SIT).map(([kSit, labelSit]) => `<option value="${kSit}" ${kSit === b.situacao ? 'selected' : ''}>${labelSit}</option>`).join('')}
+                        </select>
+                        ${a ? `<span class="al ${a[0]}">${a[1]}</span>` : ''}
+                      </td>
+                      <td class="ac col-ed">
+                        ${b.situacao !== 'pago' ? `<button class="ic ok-btn ed" data-pay="${b.id}" title="Marcar parcela como paga">✓ Pagar</button>` : ''}
+                        <button class="ic ed" data-ed="${b.id}">Editar</button>
+                        <button class="ic rm ed" data-rm="${b.id}">Excluir</button>
+                      </td>
+                    </tr>
+                  `;
+                }).join('')}
+              </tbody>
+            </table>
+          </div>
+        </td>
+      </tr>` : ''}
+    `;
+  }).join('') || '<tr><td colspan="5" class="em">Nenhum boleto encontrado com os filtros atuais.</td></tr>';
+
+  $('#cnt').textContent = `${L.length} parcela(s) em ${groupList.length} carnê(s)`;
+}
+
+function who() {
+  $('#who').textContent = 'Óticas Duo' + (edit ? ' · Editando' : ' · Visualizando');
+}
+
+/* ==========================================================================
+   EVENTOS GERAIS
+   ========================================================================== */
+['#q', '#fb', '#fs', '#fm'].forEach(s => $(s).addEventListener('input', render));
+
+$('#clrF').onclick = () => {
+  $('#q').value = '';
+  $('#fb').value = '';
+  $('#fs').value = '';
+  $('#fm').value = '';
+  fc = '';
+  render();
+};
+
+$('#chips').onclick = e => {
+  if (e.target.dataset.c === undefined) return;
+  fc = e.target.dataset.c;
+  render();
+};
+
+$('#tg').onclick = e => {
+  const btn = e.target.closest('button');
+  if (!btn || !btn.dataset.m) return;
+  const m = btn.dataset.m;
+  edit = m === 'e';
+  document.body.classList.toggle('edit', edit);
+  [...$('#tg').children].forEach(x => x.classList.toggle('on', x.dataset.m === m));
+  who();
+  render();
+};
+
+/* Apagar todos os boletos */
+$('#delAll').onclick = () => {
+  if (!B.length) {
+    toast('Não há boletos cadastrados para apagar.', 'info');
+    return;
+  }
+  askConfirm(
+    'Apagar todos os boletos?',
+    `Esta ação removerá permanentemente todos os ${B.length} boletos salvos na nuvem. Deseja continuar?`,
+    delAllBoletos,
+    'Sim, apagar tudo'
+  );
+};
+
+/* Delegação de cliques na tabela */
+$('#rows').onclick = async e => {
+  const btn = e.target.closest('[data-wag],[data-addtel],[data-rmg],[data-pay],[data-ed],[data-rm],[data-toggle]');
+  if (!btn) return;
+  const d = btn.dataset;
+
+  // Cobrança / Lembrete via WhatsApp orientado ao pagador (carnê)
+  if (d.wag) {
+    e.stopPropagation();
+    const g = currentGroups[d.wag];
+    if (g) waGroup(g);
+    return;
+  }
+
+  // Cadastro rápido de WhatsApp
+  if (d.addtel) {
+    e.stopPropagation();
+    openWhatsModal(d.addtel);
+    return;
+  }
+
+  // Excluir carnê inteiro
+  if (d.rmg) {
+    e.stopPropagation();
+    const g = currentGroups[d.rmg];
+    if (!g) return;
+    askConfirm(
+      'Excluir carnê inteiro?',
+      `Deseja excluir todas as ${g.boletos.length} parcela(s) do carnê ${g.baseDoc} de ${g.pagador}?`,
+      () => delGroup(g.key),
+      'Excluir carnê'
+    );
+    return;
+  }
+
+  // Botão rápido "Pagar" (mantém detalhamento aberto!)
+  if (d.pay) {
+    e.stopPropagation();
+    const b = B.find(x => x.id === d.pay);
+    if (b) {
+      await put({ ...b, situacao: 'pago' });
+      toast(`Parcela ${b.parcela}/${b.total} marcada como paga.`, 'ok');
+    }
+    return;
+  }
+
+  // Editar boleto individual (campos liberados)
+  if (d.ed) {
+    e.stopPropagation();
+    const b = B.find(x => x.id === d.ed);
+    if (b) {
+      modal(
+        [{ ...b, on: true }],
+        { telefone: C[nk(b.pagador)] || '', linkOS: b.linkOS || '', multa: b.multa ?? 3, mora: b.mora ?? 0.55 },
+        'Editar boleto',
+        true,
+        false
+      );
+    }
+    return;
+  }
+
+  // Excluir parcela individual
+  if (d.rm) {
+    e.stopPropagation();
+    const b = B.find(x => x.id === d.rm);
+    if (b) {
+      askConfirm(
+        'Excluir parcela?',
+        `Deseja excluir o boleto ${b.doc} (${b.parcela}/${b.total}) de ${b.pagador}?`,
+        () => del(b.id),
+        'Excluir parcela'
+      );
+    }
+    return;
+  }
+
+  // Expandir / recolher detalhamento (clique na linha ou no botão Detalhar)
+  if (d.toggle) {
+    toggleGroup(d.toggle);
+  }
+};
+
+/* Alteração da situação via <select> — SEM fechar o detalhamento */
+$('#rows').onchange = async e => {
+  const id = e.target.dataset.sit;
+  if (!id) return;
+  const b = B.find(x => x.id === id);
+  if (!b) return;
+
+  const chosen = e.target.value;
+  const saved = await put({ ...b, situacao: chosen });
+
+  if (saved.situacao !== chosen) {
+    toast(`Situação ajustada automaticamente para "${SIT[saved.situacao]}" pela data de vencimento.`, 'info');
+  } else {
+    toast(`Parcela ${b.parcela}/${b.total} atualizada para "${SIT[saved.situacao]}".`, 'ok');
+  }
+};
+
+/* Importação de PDF */
+$('#ib').onclick = () => $('#pdf').click();
+$('#pdf').onchange = async e => {
+  const fl = [...e.target.files];
+  e.target.value = '';
+  if (!fl.length) return;
+  setLoading(true, 'Lendo PDF…', 'Extraindo dados dos boletos');
+  const rows = [];
+  try {
+    for (const f of fl) rows.push(...await lerPDF(f));
+  } catch (err) {
+    toast('Não foi possível ler o PDF: ' + err.message, 'err');
+  }
+  setLoading(false);
+  if (!rows.length) {
+    toast('Nenhum boleto reconhecido neste arquivo. Cadastre manualmente em “+ Novo carnê”.', 'err');
+    return;
+  }
+  rows.forEach(r => {
+    r.dup = B.some(b => b.doc === r.doc && b.parcela === r.parcela && b.banco === r.banco);
+    r.on = !r.dup;
+  });
+  const f = rows[0];
+  modal(
+    rows,
+    { telefone: C[nk(f.pagador)] || '', linkOS: '', multa: f.multa || 3, mora: f.mora || 0.55 },
+    `Conferir dados lidos: ${rows.length} parcela(s)`,
+    false,
+    false
+  );
+};
+
+// Fecha modais ao pressionar ESC
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') {
+    ['#mnc', '#mo', '#mcf', '#mwa'].forEach(sel => { $(sel).hidden = true; });
+  }
+});
+
+initFirebase();
+</script>
+</body>
+</html>
